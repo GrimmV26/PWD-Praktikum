@@ -10,6 +10,7 @@ if ($q !== '') {
     $datas = array_values(array_filter($datas, static function ($row) use ($qLower) {
         return strpos(strtolower($row['judul'] ?? ''), $qLower) !== false
             || strpos(strtolower($row['penulis'] ?? ''), $qLower) !== false
+            || strpos(strtolower($row['edisi'] ?? ''), $qLower) !== false
             || strpos(strtolower($row['deskripsi'] ?? ''), $qLower) !== false;
     }));
 }
@@ -27,14 +28,14 @@ if ($q !== '') {
 
     <div class="page-intro">
       <h1>Data Buku Perpustakaan</h1>
-      <p>Kelola koleksi buku perpustakaan di sini. Tambahkan buku baru, ubah informasinya, atau hapus buku yang sudah ada.</p>
+      <p>Kelola koleksi buku perpustakaan di sini. Tambahkan buku baru, perbarui stok atau edisi, maupun hapus buku yang ada.</p>
     </div>
 
     <div class="toolbar">
       <a href="crud/form.php" class="btn btn-primary">+ Tambah Buku</a>
 
       <form method="get" action="index.php" class="search-form">
-        <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari judul atau penulis...">
+        <input type="text" name="q" value="<?= e($q) ?>" placeholder="Cari judul, penulis, atau edisi...">
         <button type="submit" class="btn">Cari</button>
         <?php if ($q !== ''): ?>
           <a href="index.php" class="btn">Reset</a>
@@ -51,6 +52,8 @@ if ($q !== '') {
               <th>Gambar</th>
               <th>Judul</th>
               <th>Penulis</th>
+              <th>Edisi</th>
+              <th>Stok</th>
               <th>Deskripsi</th>
               <th>Aksi</th>
             </tr>
@@ -58,12 +61,16 @@ if ($q !== '') {
           <tbody>
             <?php if (empty($datas)): ?>
               <tr>
-                <td colspan="6" style="text-align:center; padding: 24px; color: var(--muted);">
+                <td colspan="8" style="text-align:center; padding: 24px; color: var(--muted);">
                   Belum ada data buku.
                 </td>
               </tr>
             <?php else: ?>
               <?php $i = 1; foreach ($datas as $data): ?>
+                <?php
+                  $stok = (int) ($data['stok'] ?? 0);
+                  $stokClass = $stok <= 0 ? 'stock-empty' : ($stok <= 3 ? 'stock-low' : 'stock-ok');
+                ?>
                 <tr>
                   <td class="col-no"><?= $i++ ?></td>
                   <td>
@@ -78,6 +85,8 @@ if ($q !== '') {
                   </td>
                   <td class="book-title"><?= e($data['judul']) ?></td>
                   <td><?= e($data['penulis']) ?></td>
+                  <td><span class="edition-badge"><?= e($data['edisi'] ?? '-') ?></span></td>
+                  <td><span class="stock-badge <?= $stokClass ?>"><?= $stok ?></span></td>
                   <td class="desc-cell"><?= e($data['deskripsi']) ?></td>
                   <td class="aksi-cell">
                     <div class="aksi-group">

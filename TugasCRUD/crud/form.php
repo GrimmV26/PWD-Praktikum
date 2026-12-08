@@ -18,6 +18,8 @@ if ($isEdit) {
 if (isset($_POST['submit'])) {
     $judul = trim((string) ($_POST['judul'] ?? ''));
     $penulis = trim((string) ($_POST['penulis'] ?? ''));
+    $edisi = trim((string) ($_POST['edisi'] ?? ''));
+    $stok = max(0, (int) ($_POST['stok'] ?? 0));
     $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
 
     $gambar = '';
@@ -29,6 +31,8 @@ if (isset($_POST['submit'])) {
     $data = [
         'judul' => $judul,
         'penulis' => $penulis,
+        'edisi' => $edisi,
+        'stok' => $stok,
         'deskripsi' => $deskripsi,
         'gambar' => $gambar,
     ];
@@ -42,6 +46,8 @@ if (isset($_POST['submit'])) {
 if (isset($_POST['update']) && $isEdit) {
     $judul = trim((string) ($_POST['judul'] ?? ''));
     $penulis = trim((string) ($_POST['penulis'] ?? ''));
+    $edisi = trim((string) ($_POST['edisi'] ?? ''));
+    $stok = max(0, (int) ($_POST['stok'] ?? 0));
     $deskripsi = trim((string) ($_POST['deskripsi'] ?? ''));
     $gambar = $buku['gambar'] ?? '';
 
@@ -58,6 +64,8 @@ if (isset($_POST['update']) && $isEdit) {
     $data = [
         'judul' => $judul,
         'penulis' => $penulis,
+        'edisi' => $edisi,
+        'stok' => $stok,
         'deskripsi' => $deskripsi,
         'gambar' => $gambar,
     ];
@@ -78,6 +86,10 @@ if (isset($_POST['update']) && $isEdit) {
 </head>
 <body>
   <div class="container">
+    <div class="top-bar">
+      <a href="../index.php" class="brand">lib<span>db</span></a>
+      <span class="brand-tag">// Database Perpustakaan</span>
+    </div>
 
     <div class="vn-box" style="max-width: 680px; margin: 0 auto;">
       <div class="vn-box-header">
@@ -87,27 +99,39 @@ if (isset($_POST['update']) && $isEdit) {
 
       <div class="vn-box-body">
         <form method="post" enctype="multipart/form-data" class="vn-form">
-          <div class="form-group">
-            <label for="judul">Judul Buku</label>
-            <input type="text" id="judul" name="judul" placeholder="Masukkan judul buku" value="<?= e($buku['judul'] ?? '') ?>" required>
-          </div>
-
           <div class="form-row">
+            <div class="form-group">
+              <label for="judul">Judul Buku</label>
+              <input type="text" id="judul" name="judul" placeholder="Masukkan judul buku" value="<?= e($buku['judul'] ?? '') ?>" required>
+            </div>
+
             <div class="form-group">
               <label for="penulis">Penulis</label>
               <input type="text" id="penulis" name="penulis" placeholder="Masukkan nama penulis" value="<?= e($buku['penulis'] ?? '') ?>" required>
             </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edisi">Edisi Buku</label>
+              <input type="text" id="edisi" name="edisi" placeholder="Contoh: Edisi Revisi ke-2" value="<?= e($buku['edisi'] ?? 'Edisi ke-1') ?>" required>
+            </div>
 
             <div class="form-group">
-              <label for="gambar">Sampul Buku (Opsional)</label>
-              <input type="file" id="gambar" name="gambar" accept="image/*">
-              <?php if ($isEdit && !empty($buku['gambar']) && is_file(__DIR__ . '/../images/' . basename($buku['gambar']))): ?>
-                <div style="margin-top: 8px;">
-                  <img src="../images/<?= e(basename($buku['gambar'])) ?>" alt="Sampul saat ini" class="cover-thumb">
-                  <small class="muted">Kosongkan jika tidak ingin mengganti sampul.</small>
-                </div>
-              <?php endif; ?>
+              <label for="stok">Jumlah Stok</label>
+              <input type="number" id="stok" name="stok" min="0" value="<?= (int) ($buku['stok'] ?? 1) ?>" required>
             </div>
+          </div>
+
+          <div class="form-group">
+            <label for="gambar">Sampul Buku (Opsional)</label>
+            <input type="file" id="gambar" name="gambar" accept="image/*">
+            <?php if ($isEdit && !empty($buku['gambar']) && is_file(__DIR__ . '/../images/' . basename($buku['gambar']))): ?>
+              <div style="margin-top: 8px;">
+                <img src="../images/<?= e(basename($buku['gambar'])) ?>" alt="Sampul saat ini" class="cover-thumb">
+                <small class="muted">Kosongkan jika tidak ingin mengganti sampul.</small>
+              </div>
+            <?php endif; ?>
           </div>
 
           <div class="form-group">
